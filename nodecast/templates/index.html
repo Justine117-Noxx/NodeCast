@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NodeCast | Subnet-Scoped Lab Workspace</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body
+  data-is-host="{{ 'true' if is_host else 'false' }}"
+  data-session-locked="{{ 'true' if session_locked else 'false' }}"
+>
+  <header class="topbar">
+    <div class="brand">
+      <span class="status-dot"></span>
+      <strong>NODECAST</strong>
+      <span class="badge">nodecast.local</span>
+      <span id="roleBadge" class="badge role-badge hidden"></span>
+      <span id="lockBadge" class="badge badge-locked {{ '' if session_locked else 'hidden' }}">
+        SESSION LOCKED
+      </span>
+    </div>
+    <div class="topbar-meta">
+      <span id="syncIndicator" class="meta-tag">LAN-FIRST • EPHEMERAL 30M</span>
+      <button id="hostLockBtn" class="btn btn-warning hidden" type="button">Lock Session</button>
+      <button id="leaveBtn" class="btn btn-ghost hidden" type="button">Leave Session</button>
+    </div>
+  </header>
+
+  <!-- PIN Authentication Gate -->
+  <main id="authView" class="center-container {{ 'hidden' if authenticated else '' }}">
+    <section class="card auth-card">
+      <div class="terminal-prompt">$ ssh lab-session@nodecast.local</div>
+      <h1>Enter Room PIN</h1>
+      <p class="muted">
+        Ask the session host for the 4-digit room PIN. Access locks automatically after 5 failed attempts.
+      </p>
+      <form id="pinForm" autocomplete="off">
+        <input
+          id="pinInput"
+          type="password"
+          inputmode="numeric"
+          pattern="[0-9]{4}"
+          maxlength="4"
+          placeholder="••••"
+          required
+          autofocus
+        />
+        <button id="joinBtn" type="submit" class="btn btn-primary">Join Workspace</button>
+      </form>
+      <p id="authError" class="error-text hidden"></p>
+    </section>
+  </main>
+
+  <!-- Main Collaboration Workspace -->
+  <main id="workspaceView" class="workspace-grid {{ '' if authenticated else 'hidden' }}">
+    <!-- Left Column: Unified Developer Clipboard -->
+    <section class="card panel">
+      <div class="panel-header">
+        <div>
+          <h2>Unified Developer Clipboard</h2>
+          <p class="muted">Live RAM sync across connected lab browsers (&lt; 2s)</p>
+        </div>
+        <div class="panel-actions">
+          <button id="copyClipboardBtn" class="btn btn-secondary" type="button">Copy</button>
+          <button id="pushClipboardBtn" class="btn btn-primary" type="button">Sync Now</button>
+        </div>
+      </div>
+
+      <textarea
+        id="clipboardBox"
+        spellcheck="false"
+        placeholder="Paste terminal commands, configs, IP addresses, or code snippets..."
+      ></textarea>
+
+      <div class="panel-footer">
+        <span id="clipboardStatus" class="muted">Synced with host</span>
+        <span id="charCount" class="muted">0 chars</span>
+      </div>
+    </section>
+
+    <!-- Right Column: Ephemeral File Drop -->
+    <section class="card panel">
+      <div class="panel-header">
+        <div>
+          <h2>Ephemeral File Drop</h2>
+          <p class="muted">Max 50 MB per file • Auto-deleted after 30 minutes</p>
+        </div>
+      </div>
+
+      <div id="dropZone" class="drop-zone" tabindex="0">
+        <input id="fileInput" type="file" hidden />
+        <p class="drop-title">Drag &amp; drop a file here, or <span class="link-text">browse</span></p>
+        <p class="muted">Supports logs, .pcap, .py, .zip, images, and PDFs up to 50 MB</p>
+      </div>
+
+      <div id="uploadProgressWrap" class="progress-wrap hidden">
+        <div class="progress-label">
+          <span id="uploadFileName">Uploading...</span>
+          <span id="uploadPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div id="uploadProgressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="fileList" class="file-list">
+        <p class="muted empty-state">No active files in this room yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
